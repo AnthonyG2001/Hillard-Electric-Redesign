@@ -250,3 +250,96 @@
 
   start();
 })();
+
+// === Contact form ===
+(function contactForm() {
+  const form = document.getElementById('contact-form');
+  if (!form) return;
+  const submitBtn = form.querySelector('.form__submit');
+  const submitLabel = form.querySelector('.form__submit-label');
+  const spinner = form.querySelector('.form__spinner');
+  const formError = form.querySelector('#form-error');
+  const successPanel = form.querySelector('#form-success');
+  const resetBtn = form.querySelector('#form-reset');
+
+  // Email focus button
+  document.querySelectorAll('[data-focus-form]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => form.querySelector('#f-name').focus(), 400);
+    });
+  });
+
+  function setFieldError(name, msg) {
+    const field = form.querySelector(`[name="${name}"]`)?.closest('.field');
+    const err = form.querySelector(`#err-${name === 'project_type' ? 'type' : name === 'message' ? 'msg' : name}`);
+    if (!field || !err) return;
+    err.textContent = msg || '';
+    field.classList.toggle('has-error', !!msg);
+  }
+
+  function validate() {
+    let ok = true;
+    const data = new FormData(form);
+    if (!data.get('name')?.trim()) { setFieldError('name', 'Please enter your name.'); ok = false; } else setFieldError('name', '');
+    const email = data.get('email')?.trim() || '';
+    if (!email) { setFieldError('email', 'Please enter your email.'); ok = false; }
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setFieldError('email', 'That email looks off — please check.'); ok = false; }
+    else setFieldError('email', '');
+    if (!data.get('project_type')) { setFieldError('project_type', 'Pick a project type.'); ok = false; } else setFieldError('project_type', '');
+    if (!data.get('message')?.trim()) { setFieldError('message', 'Please include a short message.'); ok = false; } else setFieldError('message', '');
+    return ok;
+  }
+
+  function setLoading(on) {
+    submitBtn.disabled = on;
+    spinner.hidden = !on;
+    submitLabel.textContent = on ? 'Sending…' : 'Send Message';
+  }
+
+  function showSuccess() {
+    successPanel.hidden = false;
+    // Hide all original form children except the success panel
+    Array.from(form.children).forEach(child => {
+      if (child !== successPanel) child.style.display = 'none';
+    });
+  }
+
+  function showError(msg) {
+    formError.textContent = msg;
+    formError.hidden = false;
+  }
+
+  resetBtn?.addEventListener('click', () => {
+    form.reset();
+    Array.from(form.children).forEach(child => { child.style.display = ''; });
+    successPanel.hidden = true;
+    formError.hidden = true;
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    formError.hidden = true;
+    if (!validate()) return;
+
+    // Honeypot
+    if (form.querySelector('[name="botcheck"]').checked) return;
+
+    setLoading(true);
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: new FormData(form),
+      });
+      if (!res.ok) throw new Error('bad status ' + res.status);
+      const json = await res.json();
+      if (!json.success) throw new Error(json.message || 'submission failed');
+      showSuccess();
+    } catch (err) {
+      showError("Couldn't send right now — please call (909) 889-0644 or try again.");
+      setLoading(false);
+      return;
+    }
+    setLoading(false);
+  });
+})();

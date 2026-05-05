@@ -255,6 +255,91 @@
         </ul>
       </div>
     </section>
+    <section class="section contact" id="contact" aria-labelledby="contact-heading">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Contact</span>
+      <h2 id="contact-heading">Let's power your next project.</h2>
+      <p>Tell us about your project and we'll be in touch within one business day. Or pick up the phone — we answer.</p>
+    </div>
+    <div class="contact__grid">
+      <aside class="contact__quick card">
+        <a href="tel:+19098890644" class="btn btn-primary contact__phone">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Call (909) 889-0644
+        </a>
+        <button type="button" class="btn btn-ghost contact__email" data-focus-form>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          Email Us
+        </button>
+        <dl class="contact__meta">
+          <div>
+            <dt>Service area</dt>
+            <dd>California &amp; Arizona</dd>
+          </div>
+          <div>
+            <dt>Hours</dt>
+            <dd>Mon–Fri · 7am – 5pm</dd>
+          </div>
+          <div>
+            <dt>Licenses</dt>
+            <dd class="mono">CA C-10 #612168<br>AZ ROC #190968</dd>
+          </div>
+        </dl>
+      </aside>
+      <form class="contact__form card" id="contact-form" novalidate>
+        <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY_HERE">
+        <input type="hidden" name="subject" value="New inquiry from hillardelectric.net">
+        <input type="hidden" name="from_name" value="Hillard Electric Website">
+        <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off">
+
+        <div class="field">
+          <label for="f-name">Name <span class="req" aria-hidden="true">*</span></label>
+          <input id="f-name" name="name" type="text" required autocomplete="name">
+          <p class="field__error" id="err-name" role="alert"></p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-email">Email <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-email" name="email" type="email" required autocomplete="email">
+            <p class="field__error" id="err-email" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="f-phone">Phone</label>
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel">
+            <p class="field__error" id="err-phone" role="alert"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-type">Project type <span class="req" aria-hidden="true">*</span></label>
+          <select id="f-type" name="project_type" required>
+            <option value="">Select one…</option>
+            <option>Retail Rollout</option>
+            <option>Tenant Improvement</option>
+            <option>New Construction</option>
+            <option>Remodel</option>
+            <option>Other</option>
+          </select>
+          <p class="field__error" id="err-type" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="f-msg">Message <span class="req" aria-hidden="true">*</span></label>
+          <textarea id="f-msg" name="message" rows="5" required></textarea>
+          <p class="field__error" id="err-msg" role="alert"></p>
+        </div>
+        <p class="form__error" id="form-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary form__submit">
+          <span class="form__submit-label">Send Message</span>
+          <svg class="icon form__spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden><path d="M21 12a9 9 0 1 1-6.2-8.55" stroke-linecap="round"/></svg>
+        </button>
+        <div class="form__success" id="form-success" hidden role="status">
+          <h3>Thanks — we'll be in touch within one business day.</h3>
+          <button type="button" class="btn btn-ghost" id="form-reset">Send another</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
   </main>
   <footer id="site-footer"></footer>
   <script src="script.js" defer></script>
