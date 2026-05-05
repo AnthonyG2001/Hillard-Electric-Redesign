@@ -528,3 +528,25 @@ main { padding-top: 0; /* hero handles top spacing */ }
 .license__num { color: var(--text-muted); font-size: 0.9375rem; }
 
 @media (max-width: 540px) { .license-grid { grid-template-columns: 1fr; } }
+
+/* === 11. Resources === */
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+.resource { display: flex; flex-direction: column; gap: 0.75rem; }
+.resource h3 { color: var(--text); }
+.resource__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: auto;
+  color: var(--accent-cyan);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  transition: gap var(--dur), color var(--dur);
+}
+.resource__link:hover { gap: 0.625rem; color: #66E0FF; }
+
+@media (max-width: 900px) { .resource-grid { grid-template-columns: 1fr; max-width: 480px; margin-inline: auto; } }
