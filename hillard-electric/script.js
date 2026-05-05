@@ -14,26 +14,66 @@
   const nav = document.querySelector('.site-nav');
   if (!toggle || !nav) return;
 
+  // Gather focusable nav links for the trap; computed once on first open
+  // (links are static HTML so one-time collection is sufficient)
+  const getNavLinks = () => Array.from(nav.querySelectorAll('a[href]'));
+
   function setOpen(open) {
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     nav.classList.toggle('is-open', open);
     document.body.style.overflow = open ? 'hidden' : '';
+
+    if (open) {
+      // Move focus to first nav link when menu opens
+      const links = getNavLinks();
+      if (links.length) links[0].focus();
+    }
   }
 
   toggle.addEventListener('click', () => {
     const isOpen = toggle.getAttribute('aria-expanded') === 'true';
     setOpen(!isOpen);
+    // Return focus to toggle when closing via button click
+    if (isOpen) toggle.focus();
   });
 
   nav.addEventListener('click', (e) => {
-    if (e.target.tagName === 'A') setOpen(false);
+    if (e.target.tagName === 'A') {
+      setOpen(false);
+      toggle.focus();
+    }
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+
+    if (e.key === 'Escape' && isOpen) {
       setOpen(false);
       toggle.focus();
+      return;
+    }
+
+    // Focus trap: intercept Tab while menu is open
+    if (e.key === 'Tab' && isOpen) {
+      const links = getNavLinks();
+      if (links.length === 0) return;
+      const first = links[0];
+      const last = links[links.length - 1];
+
+      if (e.shiftKey) {
+        // Shift+Tab on first link → wrap to last
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        // Tab on last link → wrap to first
+        if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     }
   });
 
