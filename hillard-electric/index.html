@@ -44,12 +44,12 @@
     </div>
   </header>
   <main id="main">
-    <section class="hero" id="hero">
+    <section class="hero" id="hero" aria-labelledby="hero-heading">
       <canvas class="hero__canvas" aria-hidden="true"></canvas>
       <div class="hero__gradient" aria-hidden="true"></div>
       <div class="container hero__inner">
         <span class="eyebrow hero__eyebrow">Commercial Electrical Contractor · CA & AZ · Since 1991</span>
-        <h1 class="hero__title">Giving You<br><span class="hero__title-accent">The Power.</span></h1>
+        <h1 class="hero__title" id="hero-heading">Giving You<br><span class="hero__title-accent">The Power.</span></h1>
         <p class="hero__sub">Trusted by national brands for retail rollouts, tenant improvements, new construction, and remodels — across California and Arizona for over three decades.</p>
         <div class="hero__cta-row">
           <a href="tel:+19098890644" class="btn btn-primary">
@@ -286,6 +286,7 @@
             <dd class="mono">CA C-10 #612168<br>AZ ROC #190968</dd>
           </div>
         </dl>
+        <p class="contact__privacy">Your message goes to Hillard Electric, processed by <a href="https://web3forms.com/" target="_blank" rel="noopener noreferrer">Web3Forms</a>. We don't sell your information.</p>
       </aside>
       <form class="contact__form card" id="contact-form" novalidate>
         <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY_HERE">

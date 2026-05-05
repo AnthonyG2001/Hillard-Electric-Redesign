@@ -357,6 +357,7 @@
     Array.from(form.children).forEach(child => { child.style.display = ''; });
     successPanel.hidden = true;
     formError.hidden = true;
+    ['name', 'email', 'phone', 'project_type', 'message'].forEach(n => setFieldError(n, ''));
   });
 
   form.addEventListener('submit', async (e) => {

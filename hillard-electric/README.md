@@ -47,8 +47,8 @@ The form POSTs to [Web3Forms](https://web3forms.com) (free, 250 submissions/mont
 | Copyright year | `© 2026` |
 | Form access key | `YOUR_WEB3FORMS_ACCESS_KEY_HERE` |
 
-All appear in `index.html`. The phone number in the form error message is in `script.js`
-(line 382) — update it there too if the number changes.
+All appear in `index.html`. The phone number in the form error message is in `script.js` —
+search `889-0644` in `script.js` to find and update it there too if the number changes.
 
 ## Accessibility features
 
