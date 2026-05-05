@@ -52,3 +52,198 @@
   update();
   window.addEventListener('scroll', update, { passive: true });
 })();
+
+// === Circuit board animation ===
+(function circuitAnimation() {
+  const canvas = document.querySelector('.hero__canvas');
+  if (!canvas) return;
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const GRID = 56;            // grid cell size in css pixels
+  const NODE_PROBABILITY = 0.55;
+  const PULSE_TARGET = window.innerWidth < 768 ? 7 : 14;
+  const PULSE_SPEED = 0.012;  // fraction of segment per frame
+  const RED_PULSE_RATIO = 0.18;
+
+  let nodes = [];   // { x, y, neighbors: [Node] }
+  let edges = [];   // { a: Node, b: Node }
+  let pulses = [];  // { edge, t, dir, color }
+  let staticCanvas = null;
+  let staticCtx = null;
+  let raf = null;
+
+  function setSize() {
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!staticCanvas) {
+      staticCanvas = document.createElement('canvas');
+      staticCtx = staticCanvas.getContext('2d');
+    }
+    staticCanvas.width = canvas.width;
+    staticCanvas.height = canvas.height;
+    staticCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildGrid(rect.width, rect.height);
+    drawStatic(rect.width, rect.height);
+  }
+
+  function buildGrid(w, h) {
+    nodes = [];
+    edges = [];
+    const cols = Math.ceil(w / GRID) + 1;
+    const rows = Math.ceil(h / GRID) + 1;
+    const grid = [];
+    for (let cx = 0; cx < cols; cx++) {
+      grid[cx] = [];
+      for (let cy = 0; cy < rows; cy++) {
+        if (Math.random() < NODE_PROBABILITY) {
+          const node = {
+            x: cx * GRID + (Math.random() * 6 - 3),
+            y: cy * GRID + (Math.random() * 6 - 3),
+            neighbors: []
+          };
+          grid[cx][cy] = node;
+          nodes.push(node);
+        }
+      }
+    }
+    // Connect orthogonal neighbors
+    for (let cx = 0; cx < cols; cx++) {
+      for (let cy = 0; cy < rows; cy++) {
+        const a = grid[cx]?.[cy];
+        if (!a) continue;
+        const right = grid[cx + 1]?.[cy];
+        const down = grid[cx]?.[cy + 1];
+        if (right && Math.random() < 0.7) {
+          edges.push({ a, b: right });
+          a.neighbors.push({ node: right, edge: edges[edges.length - 1] });
+          right.neighbors.push({ node: a, edge: edges[edges.length - 1] });
+        }
+        if (down && Math.random() < 0.7) {
+          edges.push({ a, b: down });
+          a.neighbors.push({ node: down, edge: edges[edges.length - 1] });
+          down.neighbors.push({ node: a, edge: edges[edges.length - 1] });
+        }
+      }
+    }
+    pulses = [];
+  }
+
+  function drawStatic(w, h) {
+    staticCtx.clearRect(0, 0, w, h);
+    // Edges
+    staticCtx.strokeStyle = 'rgba(0, 212, 255, 0.10)';
+    staticCtx.lineWidth = 1;
+    staticCtx.lineCap = 'round';
+    staticCtx.beginPath();
+    for (const e of edges) {
+      staticCtx.moveTo(e.a.x, e.a.y);
+      staticCtx.lineTo(e.b.x, e.b.y);
+    }
+    staticCtx.stroke();
+    // Nodes
+    staticCtx.fillStyle = 'rgba(0, 212, 255, 0.20)';
+    for (const n of nodes) {
+      staticCtx.beginPath();
+      staticCtx.arc(n.x, n.y, 1.6, 0, Math.PI * 2);
+      staticCtx.fill();
+    }
+  }
+
+  function spawnPulse() {
+    if (edges.length === 0) return;
+    const edge = edges[Math.floor(Math.random() * edges.length)];
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const color = Math.random() < RED_PULSE_RATIO ? 'red' : 'cyan';
+    pulses.push({ edge, t: dir === 1 ? 0 : 1, dir, color, life: 0 });
+  }
+
+  function step() {
+    while (pulses.length < PULSE_TARGET) spawnPulse();
+
+    const rect = canvas.getBoundingClientRect();
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    ctx.drawImage(staticCanvas, 0, 0, rect.width, rect.height);
+
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      const p = pulses[i];
+      p.t += PULSE_SPEED * p.dir;
+      p.life += 1;
+
+      const a = p.dir === 1 ? p.edge.a : p.edge.b;
+      const b = p.dir === 1 ? p.edge.b : p.edge.a;
+      const t = Math.max(0, Math.min(1, p.t));
+      const x = a.x + (b.x - a.x) * t;
+      const y = a.y + (b.y - a.y) * t;
+
+      // Trail
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, 12);
+      const cyanCol = 'rgba(0, 212, 255,';
+      const redCol  = 'rgba(230, 48, 39,';
+      const col = p.color === 'red' ? redCol : cyanCol;
+      grad.addColorStop(0, col + ' 0.95)');
+      grad.addColorStop(0.4, col + ' 0.45)');
+      grad.addColorStop(1, col + ' 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(x - 14, y - 14, 28, 28);
+
+      // Node arrival → flash + redirect
+      if ((p.dir === 1 && p.t >= 1) || (p.dir === -1 && p.t <= 0)) {
+        const arrivedAt = b;
+        // Flash node
+        ctx.fillStyle = p.color === 'red' ? 'rgba(230, 48, 39, 0.9)' : 'rgba(0, 212, 255, 0.9)';
+        ctx.beginPath();
+        ctx.arc(arrivedAt.x, arrivedAt.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        const choices = arrivedAt.neighbors.filter(n => n.edge !== p.edge);
+        if (choices.length === 0 || p.life > 600) {
+          pulses.splice(i, 1);
+          continue;
+        }
+        const next = choices[Math.floor(Math.random() * choices.length)];
+        p.edge = next.edge;
+        p.dir = next.edge.a === arrivedAt ? 1 : -1;
+        p.t = p.dir === 1 ? 0 : 1;
+      }
+    }
+    raf = requestAnimationFrame(step);
+  }
+
+  function start() {
+    setSize();
+    if (reduceMotion) {
+      // Static-only
+      const rect = canvas.getBoundingClientRect();
+      ctx.drawImage(staticCanvas, 0, 0, rect.width, rect.height);
+      return;
+    }
+    raf = requestAnimationFrame(step);
+  }
+
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = null; }
+
+  // Pause when offscreen for perf
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (reduceMotion) return;
+      if (entry.isIntersecting) { if (!raf) raf = requestAnimationFrame(step); }
+      else stop();
+    }
+  });
+  io.observe(canvas);
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(setSize, 150);
+  });
+
+  start();
+})();
