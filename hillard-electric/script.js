@@ -104,9 +104,10 @@
 
   const GRID = 56;            // grid cell size in css pixels
   const NODE_PROBABILITY = 0.55;
-  let   PULSE_TARGET = window.innerWidth < 768 ? 7 : 14;
-  const PULSE_SPEED = 0.012;  // fraction of segment per frame
+  let   PULSE_TARGET = window.innerWidth < 768 ? 14 : 28;
+  const PULSE_SPEED = 0.014;  // fraction of segment per frame
   const RED_PULSE_RATIO = 0.18;
+  const PULSE_MAX_LIFE = 1800;  // ~30s at 60fps
 
   let nodes = [];   // { x, y, neighbors: [Node] }
   let edges = [];   // { a: Node, b: Node }
@@ -247,7 +248,7 @@
         ctx.fill();
 
         const choices = arrivedAt.neighbors.filter(n => n.edge !== p.edge);
-        if (choices.length === 0 || p.life > 600) {
+        if (choices.length === 0 || p.life > PULSE_MAX_LIFE) {
           pulses.splice(i, 1);
           continue;
         }
