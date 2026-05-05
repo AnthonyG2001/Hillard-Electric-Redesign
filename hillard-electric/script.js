@@ -37,9 +37,9 @@
     }
   });
 
-  // Close mobile menu on resize past breakpoint
-  let mq = window.matchMedia('(min-width: 769px)');
-  mq.addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+  // Close mobile menu when leaving the mobile breakpoint (matches CSS max-width: 768px)
+  let mq = window.matchMedia('(max-width: 768px)');
+  mq.addEventListener('change', (e) => { if (!e.matches) setOpen(false); });
 })();
 
 // === Header scroll state ===
