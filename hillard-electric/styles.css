@@ -307,6 +307,7 @@ main { padding-top: 0; /* hero handles top spacing */ }
 /* === 6. Hero === */
 .hero {
   position: relative;
+  min-height: 100vh;
   min-height: 100svh;
   display: grid;
   place-items: center;
@@ -368,4 +369,4 @@ main { padding-top: 0; /* hero handles top spacing */ }
   color: var(--text-dim);
   margin-top: 1.5rem;
 }
-.hero__divider { color: var(--border); }
+.hero__divider { color: var(--text-dim); }
