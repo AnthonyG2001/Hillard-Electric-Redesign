@@ -106,7 +106,7 @@
   const GRID = 56;            // grid cell size in css pixels
   const NODE_PROBABILITY = 0.55;
   let   PULSE_TARGET = window.innerWidth < 768 ? 14 : 28;
-  const PULSE_SPEED = 0.005;  // fraction of segment per frame — slow contemplative drift
+  const PULSE_SPEED = 0.003;  // fraction of segment per frame — slow contemplative drift
   const RED_PULSE_RATIO = 0.18;
   const PULSE_MAX_LIFE = 1800;  // ~30s at 60fps
 
