@@ -7,3 +7,48 @@
    - contactForm: Web3Forms submission with validation
 */
 'use strict';
+
+// === Mobile menu ===
+(function mobileMenu() {
+  const toggle = document.querySelector('.site-header__toggle');
+  const nav = document.querySelector('.site-nav');
+  if (!toggle || !nav) return;
+
+  function setOpen(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    nav.classList.toggle('is-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
+
+  toggle.addEventListener('click', () => {
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+    setOpen(!isOpen);
+  });
+
+  nav.addEventListener('click', (e) => {
+    if (e.target.tagName === 'A') setOpen(false);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+
+  // Close mobile menu on resize past breakpoint
+  let mq = window.matchMedia('(min-width: 769px)');
+  mq.addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+})();
+
+// === Header scroll state ===
+(function headerScroll() {
+  const header = document.getElementById('site-header');
+  if (!header) return;
+  function update() {
+    header.classList.toggle('is-scrolled', window.scrollY > 32);
+  }
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+})();
