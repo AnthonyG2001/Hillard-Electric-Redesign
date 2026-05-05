@@ -645,3 +645,38 @@ main { padding-top: 0; /* hero handles top spacing */ }
   .contact__grid { grid-template-columns: 1fr; }
   .field-row { grid-template-columns: 1fr; }
 }
+
+/* === 13. Footer === */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding-block: 2.5rem;
+  margin-top: 2rem;
+}
+.site-footer__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.site-footer__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.site-footer__name { display: block; font-family: var(--font-heading); font-weight: 600; color: var(--text); }
+.site-footer__tag { display: block; color: var(--accent-cyan); font-size: 0.75rem; letter-spacing: 0.06em; }
+.site-footer__meta { text-align: center; color: var(--text-muted); font-size: 0.875rem; }
+.site-footer__meta p { color: inherit; margin: 0; }
+.site-footer__top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--accent-cyan);
+  font-size: 0.9375rem;
+}
+.site-footer__top:hover { color: #66E0FF; }
+
+@media (max-width: 700px) {
+  .site-footer__inner { flex-direction: column; text-align: center; }
+}
