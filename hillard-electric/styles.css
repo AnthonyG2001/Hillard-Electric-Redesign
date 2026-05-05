@@ -723,13 +723,5 @@ main { padding-top: 0; /* hero handles top spacing */ }
   transform: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
-  [data-reveal] { opacity: 1; transform: none; }
-  .marquee__track { animation: none !important; }
-}
+/* prefers-reduced-motion override block intentionally removed —
+   site is authored to always animate regardless of OS setting. */

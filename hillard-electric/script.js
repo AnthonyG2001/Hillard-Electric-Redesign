@@ -98,7 +98,8 @@
   const canvas = document.querySelector('.hero__canvas');
   if (!canvas) return;
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Animation always plays — site authored to override OS prefers-reduced-motion.
+  const reduceMotion = false;
   const ctx = canvas.getContext('2d');
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -391,12 +392,8 @@
 
 // === Reveal on scroll ===
 (function revealObserver() {
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Reduced-motion check intentionally disabled — site authored to always animate.
   const targets = document.querySelectorAll('[data-reveal]');
-  if (reduceMotion) {
-    targets.forEach(t => t.classList.add('is-visible'));
-    return;
-  }
   const io = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (entry.isIntersecting) {
