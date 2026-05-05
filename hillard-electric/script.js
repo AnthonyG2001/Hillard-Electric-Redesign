@@ -271,11 +271,13 @@
   });
 
   function setFieldError(name, msg) {
-    const field = form.querySelector(`[name="${name}"]`)?.closest('.field');
+    const control = form.querySelector(`[name="${name}"]`);
+    const field = control?.closest('.field');
     const err = form.querySelector(`#err-${name === 'project_type' ? 'type' : name === 'message' ? 'msg' : name}`);
     if (!field || !err) return;
     err.textContent = msg || '';
     field.classList.toggle('has-error', !!msg);
+    if (control) control.setAttribute('aria-invalid', msg ? 'true' : 'false');
   }
 
   function validate() {
@@ -319,6 +321,7 @@
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (submitBtn.disabled) return;
     formError.hidden = true;
     if (!validate()) return;
 
