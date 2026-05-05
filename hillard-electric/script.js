@@ -64,7 +64,7 @@
 
   const GRID = 56;            // grid cell size in css pixels
   const NODE_PROBABILITY = 0.55;
-  const PULSE_TARGET = window.innerWidth < 768 ? 7 : 14;
+  let   PULSE_TARGET = window.innerWidth < 768 ? 7 : 14;
   const PULSE_SPEED = 0.012;  // fraction of segment per frame
   const RED_PULSE_RATIO = 0.18;
 
@@ -74,6 +74,7 @@
   let staticCanvas = null;
   let staticCtx = null;
   let raf = null;
+  let cssW = 0, cssH = 0;
 
   function setSize() {
     const rect = canvas.getBoundingClientRect();
@@ -81,6 +82,8 @@
     canvas.height = Math.floor(rect.height * dpr);
     canvas.style.width = rect.width + 'px';
     canvas.style.height = rect.height + 'px';
+    cssW = rect.width;
+    cssH = rect.height;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!staticCanvas) {
       staticCanvas = document.createElement('canvas');
@@ -89,6 +92,7 @@
     staticCanvas.width = canvas.width;
     staticCanvas.height = canvas.height;
     staticCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    PULSE_TARGET = rect.width < 768 ? 7 : 14;
     buildGrid(rect.width, rect.height);
     drawStatic(rect.width, rect.height);
   }
@@ -165,11 +169,11 @@
   }
 
   function step() {
+    if (edges.length === 0) { raf = requestAnimationFrame(step); return; }
     while (pulses.length < PULSE_TARGET) spawnPulse();
 
-    const rect = canvas.getBoundingClientRect();
-    ctx.clearRect(0, 0, rect.width, rect.height);
-    ctx.drawImage(staticCanvas, 0, 0, rect.width, rect.height);
+    ctx.clearRect(0, 0, cssW, cssH);
+    ctx.drawImage(staticCanvas, 0, 0, cssW, cssH);
 
     for (let i = pulses.length - 1; i >= 0; i--) {
       const p = pulses[i];
@@ -191,7 +195,7 @@
       grad.addColorStop(0.4, col + ' 0.45)');
       grad.addColorStop(1, col + ' 0)');
       ctx.fillStyle = grad;
-      ctx.fillRect(x - 14, y - 14, 28, 28);
+      ctx.fillRect(x - 13, y - 13, 26, 26);
 
       // Node arrival → flash + redirect
       if ((p.dir === 1 && p.t >= 1) || (p.dir === -1 && p.t <= 0)) {
@@ -220,8 +224,7 @@
     setSize();
     if (reduceMotion) {
       // Static-only
-      const rect = canvas.getBoundingClientRect();
-      ctx.drawImage(staticCanvas, 0, 0, rect.width, rect.height);
+      ctx.drawImage(staticCanvas, 0, 0, cssW, cssH);
       return;
     }
     raf = requestAnimationFrame(step);
