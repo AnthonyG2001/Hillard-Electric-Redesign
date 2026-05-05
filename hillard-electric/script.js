@@ -346,3 +346,50 @@
     setLoading(false);
   });
 })();
+
+// === Reveal on scroll ===
+(function revealObserver() {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const targets = document.querySelectorAll('[data-reveal]');
+  if (reduceMotion) {
+    targets.forEach(t => t.classList.add('is-visible'));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      }
+    }
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  targets.forEach(t => io.observe(t));
+})();
+
+// === Nav active section ===
+(function navActiveSection() {
+  const links = document.querySelectorAll('[data-nav-link]');
+  if (links.length === 0) return;
+  const linkBySection = new Map();
+  links.forEach(l => {
+    const id = l.getAttribute('href').replace('#', '');
+    linkBySection.set(id, l);
+  });
+  const sections = Array.from(linkBySection.keys())
+    .map(id => document.getElementById(id))
+    .filter(Boolean);
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const id = entry.target.id;
+      const link = linkBySection.get(id);
+      if (!link) return;
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('is-active'));
+        link.classList.add('is-active');
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+
+  sections.forEach(s => io.observe(s));
+})();
