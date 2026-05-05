@@ -229,7 +229,7 @@
       // Trail
       const grad = ctx.createRadialGradient(x, y, 0, x, y, 12);
       const cyanCol = 'rgba(0, 212, 255,';
-      const redCol  = 'rgba(230, 48, 39,';
+      const redCol  = 'rgba(212, 43, 34,';
       const col = p.color === 'red' ? redCol : cyanCol;
       grad.addColorStop(0, col + ' 0.95)');
       grad.addColorStop(0.4, col + ' 0.45)');
@@ -241,7 +241,7 @@
       if ((p.dir === 1 && p.t >= 1) || (p.dir === -1 && p.t <= 0)) {
         const arrivedAt = b;
         // Flash node
-        ctx.fillStyle = p.color === 'red' ? 'rgba(230, 48, 39, 0.9)' : 'rgba(0, 212, 255, 0.9)';
+        ctx.fillStyle = p.color === 'red' ? 'rgba(212, 43, 34, 0.9)' : 'rgba(0, 212, 255, 0.9)';
         ctx.beginPath();
         ctx.arc(arrivedAt.x, arrivedAt.y, 4, 0, Math.PI * 2);
         ctx.fill();
